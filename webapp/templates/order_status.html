@@ -1,0 +1,142 @@
+
+  {% load static %}
+  {% include 'head.html' %}
+
+  <head>
+    <style>
+      .status-notified {
+        color: red;
+        font-weight: bold;
+      }
+      .status-preparing {
+        color: orange;
+        font-weight: bold;
+      }
+      .status-done {
+        color: green;
+        font-weight: bold;
+      }
+      .error-message {
+        color: red;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+
+  <body class="sub_page">
+    <div class="hero_area">
+      <div class="bg-box">
+        <img src="{% static 'images/hero-bg.jpg' %}" alt="" />
+      </div>
+      <!-- header section starts -->
+
+      {% include 'header.html' %}
+
+      <!-- end header section -->
+    </div>
+
+    <!-- order status table section -->
+
+    <section class="food_section layout_padding" style="min-height: 100vh">
+      <div class="container table-responsive{-sm|-md|-lg|-xl}">
+        <div class="heading_container heading_center mb-4">
+          <h2>Order Status</h2>
+        </div>
+
+        <!-- Display error messages -->
+        {% if error_message %}
+        <div class="error-message">{{ error_message }}</div>
+        {% endif %}
+
+        <div class="mb-4">
+          <!-- Filter by Status and Sort by Time -->
+            <form method="get" action="{% url 'search_order' %}" class="form-inline row g-3 my-4">
+              {% csrf_token %}
+              <div class="form-group col-md-4">
+                {{ form.search_by.label_tag }}
+                {{ form.search_by }}
+              </div>
+              <div class="form-group col-md-4">
+                {{ form.search_term.label_tag }}
+                {{ form.search_term }}
+              </div>
+              <div class="form-group col-md-4 ">
+                <button type="submit" class="btn btn-primary mt-4">Search</button>
+              </div>
+            </form>
+
+          <!-- Reset button -->
+          <div class="form-row mt-2">
+            <div class="col">
+              <a href="{% url 'view_order_status' %}" class="btn btn-secondary">Reset</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover text-align">
+            <thead class="thead-dark">
+              <tr>
+                <th scope="col">Table Number</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Time</th>
+                <th scope="col">Status</th>
+                <th scope="col">Food Item</th>
+                <th scope="col" colspan="2">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if orders %}
+              {% for order in orders %}
+              <tr>
+                <th scope="row">{{ order.table_number }}</th>
+                <td>{{ order.order.orderQuantity }}</td>
+                <td>{{ order.order.orderTimestamp }}</td>
+                <td class="{% if order.order.orderStatus == 'Notified' %}status-notified{% elif order.order.orderStatus == 'Preparing' %}status-preparing{% elif order.order.orderStatus == 'Done' %}status-done{% endif %}">{{ order.order.orderStatus }}</td>
+                <td>{{ order.food_name }}</td>
+
+                {% if order.order.orderStatus != 'Done' %}
+                <form action="{% url 'update_order_status' order.order.orderId %}" method="POST">
+                  {% csrf_token %}
+                  <td>
+                    <select name="order_status" class="form-control" required>
+                      <option value="Preparing" {% if order.order.orderStatus == 'Preparing' %}selected{% endif %}>Preparing</option>
+                      <option value="Done" {% if order.order.orderStatus == 'Done' %}selected{% endif %}>Done</option>
+                    </select>
+                    
+                  </td>
+                  <td>
+                    <button type="submit" class="btn btn-primary">
+                      Update
+                    </button>
+                  </td>
+                </form>
+                {% else %}
+                <td>{{ order.orderStatus }}</td>
+                <td>
+                  <form action="{% url 'clear_order' order.order.orderId %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                      Clear
+                    </button>
+                  </form>
+                </td>
+                {% endif %}
+              </tr>
+              {% endfor %}
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- end order status section -->
+
+    <!-- footer section -->
+    {% include 'footer.html' %}
+
+    <!-- script section -->
+    {% include 'scripts.html' %}
+  </body>
+</html>

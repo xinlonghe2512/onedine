@@ -1,0 +1,74 @@
+
+{% load static %}
+{% include 'head.html' %}
+
+<body class="sub_page">
+
+  <div class="hero_area">
+    <div class="bg-box">
+      <img src="{% static 'images/hero-bg.jpg' %}" alt="">
+    </div>
+    <!-- header section strats -->
+
+    {% include 'header.html' %}
+    <!-- end header section -->
+  </div>
+
+  <!-- main section -->
+
+ 
+  <body class="sub_page">
+
+    <div class="container" style="min-height: 100vh;">
+      <h2 style="text-align: center; margin-top: 20px;">Food Items Management</h2>
+      <a href="{% url 'create_item' %}" class="btn btn-success mb-3">Create New Food Item</a>
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Image</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Allergen Information</th>
+            
+            <th>Cost</th>
+            <th>Manage</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in food_items %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td style="width: 150px;">
+              <img src="data:image/png;base64,{{ item.base64_string }}" style="max-width: 100%; height: auto;">
+            </td>
+            <td>{{ item.foodItemName }}</td>
+            <td>{{ item.foodItemDescription }}</td>
+            <td>{{ item.foodItemAllergenInfo }}</td>
+            <td>${{ item.foodItemCost }}</td>
+            <td>
+              <form action="{% url 'edit_item' item.foodItemId %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button class="" type="submit">Edit</button>
+              </form>
+            <form action="{% url 'delete_item' item.foodItemId %}" method="post" style="display:inline;">
+              {% csrf_token %}
+              <button class="" type="submit">Delete</button>
+          </form>
+          </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  <!-- end mainsection -->
+
+   <!-- footer section -->
+   {% include 'footer.html' %}
+
+   <!-- script section -->
+   {% include 'scripts.html' %}
+</body>
+
+</html>

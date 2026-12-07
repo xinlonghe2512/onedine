@@ -1,0 +1,135 @@
+
+  {% load static %} 
+  {% include 'head.html' %}
+
+  <body class="sub_page">
+    <div class="hero_area">
+      <div class="bg-box">
+        <img src="{% static 'images/hero-bg.jpg' %}" alt="" />
+      </div>
+      <!-- header section strats -->
+
+      {% include 'header.html' %}
+
+      <!-- end header section -->
+    </div>
+
+    <!-- reservation table section -->
+
+    <section class="food_section layout_padding" style="min-height: 100vh">
+      <div class="container table-responsive{-sm|-md|-lg|-xl}">
+        {% if messages %}
+        <div class="alert alert-danger" role="alert">
+          {% for message in messages %} {{ message }} {% endfor %}
+        </div>
+        {% endif %}
+        <div class="heading_container heading_center mb-4">
+          <h2>Reservations</h2>
+          <form
+            method="get"
+            action="{% url 'search_reservations' %}"
+            class="form-inline row g-3 my-4"
+          >
+            {% csrf_token %}
+            <div class="form-group col-md-4">
+              {{ form.search_by.label_tag }} 
+              {{ form.search_by }}
+            </div>
+            <div class="form-group col-md-4">
+              {{ form.search_term.label_tag }} 
+              {{ form.search_term }}
+            </div>
+            <div class="form-group col-md-4">
+              <button type="submit" class="btn btn-primary mt-4">Search</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover text-align">
+            <thead class="thead-dark">
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Name</th>
+                <th scope="col">No. of pax</th>
+                <th scope="col">Date</th>
+                <th scope="col">Status</th>
+                <th scope="col">Table Number</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if reservations %} 
+              {% for reservation in reservations %}
+
+              <tr>
+                <th scope="row">{{ forloop.counter }}</th>
+                <td>
+                  {{reservation.userId.userFirstName}}
+                  {{reservation.userId.userLastName}}
+                </td>
+                <td>{{reservation.numberOfGuest}}</td>
+                <td>{{reservation.reservationDateTime}}</td>
+                <td>{{reservation.reservationStatus}}</td>
+
+                {% if reservation.reservationStatus == 'Reserved' %}
+                <form
+                  action="{% url 'update_reservationStatus' reservation.reservationId %}"
+                  method="POST"
+                >
+                  {% csrf_token %}
+                  <td>
+                    <input
+                      type="number"
+                      name="table_number"
+                      class="form-control"
+                      placeholder="Table No."
+                      style="max-width: 40%"
+                      min="1"
+                      max="2147483646"
+                      required
+                    />
+                  </td>
+                  <td>
+                    <button type="submit" class="btn btn-primary">
+                      Check in
+                    </button>
+                  </td>
+                </form>
+
+                {% elif reservation.reservationStatus == 'Checked In' %}
+                <td>{{reservation.tableNumber}}</td>
+                <form
+                  action="{% url 'update_reservationStatus' reservation.reservationId %}"
+                  method="POST"
+                >
+                  {% csrf_token %}
+                  <td>
+                    <button type="submit" class="btn btn-danger">
+                      Check Out
+                    </button>
+                  </td>
+                </form>
+                {% elif reservation.reservationStatus == 'Checked Out' %}
+                <td>{{reservation.tableNumber}}</td>
+                <td>PAID</td>
+
+                {% endif %}
+                 {% endfor %}
+                  {% endif %}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- end food section -->
+
+    <!-- footer section -->
+    {% include 'footer.html' %}
+
+    <!-- script section -->
+    {% include 'scripts.html' %}
+  </body>
+</html>

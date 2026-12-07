@@ -1,0 +1,109 @@
+
+{% load static %}
+{% include 'head.html' %}
+
+<body class="sub_page">
+
+  <div class="hero_area">
+    <div class="bg-box">
+      <img src="{% static 'images/hero-bg.jpg' %}" alt="">
+    </div>
+    <!-- header section starts -->
+    {% include 'header.html' %}
+    <!-- end header section -->
+  </div>
+
+  <!-- main section -->
+  <div class="container mt-4">
+    <h1 style="margin-bottom: 20px;">Edit Food Item</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="id_name" style="margin-bottom: 10px;">Name:</label>
+            <input type="text" id="id_name" name="foodItemName" maxlength="100" value="{{ form.initial.foodItemName }}" class="form-control" style="max-width: 400px;">
+            {% if form.errors.foodItemName %}
+            <div class="text-danger">
+                {{ form.errors.foodItemName }}
+            </div>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label for="id_description" style="margin-bottom: 10px;">Description:</label>
+            <textarea id="id_description" name="foodItemDescription" class="form-control" maxlength="255" style="max-width: 400px; height: 150px;">{{ form.initial.foodItemDescription }}</textarea>
+            {% if form.errors.foodItemDescription %}
+            <div class="text-danger">
+                {{ form.errors.foodItemDescription }}
+            </div>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label for="id_Allergen" style="margin-bottom: 10px;">Allergen Information:</label>
+            <textarea id="id_Allergen" name="foodItemAllergenInfo" class="form-control" maxlength="255" style="max-width: 400px; height: 100px;">{{ form.initial.foodItemAllergenInfo }}</textarea>
+            {% if form.errors.foodItemAllergenInfo %}
+            <div class="text-danger">
+                {{ form.errors.foodItemAllergenInfo }}
+            </div>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label for="id_Category" style="margin-bottom: 10px;">Category:</label>
+            <input type="text" id="id_Category" name="foodItemCategory" value="{{ form.initial.foodItemCategory }}" class="form-control"  maxlength="16">
+            {% if form.errors.foodItemCategory %}
+            <div class="text-danger">
+                {{ form.errors.foodItemCategory }}
+            </div>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label for="id_Cost" style="margin-bottom: 10px;">Cost:</label>
+            <input type="number" step="0.01" min="1" max="999.99" id="id_Cost" name="foodItemCost" value="{{ form.initial.foodItemCost }}" class="form-control" style="max-width: 400px;">
+            {% if form.errors.foodItemCost %}
+            <div class="text-danger">
+                {{ form.errors.foodItemCost }}
+            </div>
+            {% endif %}
+        </div>
+
+        {% if form.instance.foodItemImage %}
+        <div class="form-group">
+            <label for="id_Current">Current Image:</label>
+            <div class="current-image">
+                <img src="data:image/png;base64,{{ form.base64_string }}" style="max-width: 100%; height: auto;">
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Input field for new image -->
+        <div class="form-group">
+            <label for="id_foodItemImage">Update Image:</label>
+            <input type="file" id="id_foodItemImage" name="foodItemImage" class="form-control" accept="image/*">
+            {% if form.errors.foodItemImage %}
+            <div class="text-danger">
+                {{ form.errors.foodItemImage }}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Image preview -->
+        <div id="imagePreview" class="image-preview">
+            <img id="previewImg" src="#" alt="Image Preview" style="max-width: 100%; height: auto; display: none;">
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save changes</button>
+    </form>
+    <a href="{% url 'menumanage' %}" class="btn btn-secondary mt-3">Cancel</a>
+  </div>
+
+  
+  <!-- end main section -->
+
+  <!-- footer section -->
+  {% include 'footer.html' %}
+
+  <!-- script section -->
+  {% include 'scripts.html' %}
+  
+  <script src="{% static 'js/menu.js' %}"></script>
+</body>
+
+</html>

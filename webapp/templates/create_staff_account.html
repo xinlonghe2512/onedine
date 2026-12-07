@@ -1,0 +1,131 @@
+
+{% load static %}
+{% include 'head.html' %}
+<head>
+<style>
+    .register_section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: url('{% static "images/bg_burger.jpg" %}');
+        background-size: cover;
+        background-position: center;
+        opacity: 0.35;
+        /* Set opacity to 35% */
+        z-index: -1;
+    }
+
+    .form-container {
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.8);
+        border-radius: 10px;
+    }
+
+    .form-container .row {
+        margin-bottom: 20px;
+    }
+</style>
+</head>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+<body class="sub_page">
+
+    <div class="hero_area">
+        <div class="bg-box">
+            <img src="{% static 'images/hero-bg.jpg' %}" alt="">
+        </div>
+
+        {% include 'header.html' %}
+    </div>
+
+    <!-- register section -->
+    <section class="register_section layout_padding">
+        <div class="container">
+            <div class="heading_container heading_center">
+                <h2 style="text-align: center;">
+                    Staff Account Creation
+                </h2>
+                <br>
+            </div>
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="form-container">
+                        <!-- Messages section -->
+                        {% if messages %}
+                        <div class="alert alert-info" role="alert">
+                            {% for message in messages %}
+                            {{ message }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <!-- End messages section -->
+                        <form action="{% url 'accountCreate' %}" method="post">
+                            {% csrf_token %}
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <input type="text" class="form-control" name="first_name"
+                                            placeholder="First Name" required />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <input type="text" class="form-control" name="last_name" placeholder="Last Name"
+                                            required />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <input type="email" class="form-control" name="email" placeholder="Email"
+                                            required />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <input type="text" class="form-control" name="phone" placeholder="Phone Number"
+                                            pattern="\d{8}" minlength="8" maxlength="8"
+                                            title="Please enter an 8-digit phone number" required />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <input type="password" class="form-control" minlength="8" name="password"
+                                            placeholder="Password" required />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <input type="password" class="form-control" minlength="8"
+                                            name="confirm_password" placeholder="Confirm Password" required />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="btn_box" style="text-align: center;">
+                                <button type="submit" class="btn btn-primary"
+                                    style="background-color: #007bff; border-color: #007bff; padding: 10px 20px; font-size: 16px; border-radius: 5px; transition: background-color 0.3s, border-color 0.3s;">
+                                    Create
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- end register section -->
+
+    <!-- footer section -->
+    {% include 'footer.html' %}
+
+    <!-- script section -->
+    {% include 'scripts.html' %}
+</body>
+
+</html>

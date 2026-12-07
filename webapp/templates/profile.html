@@ -1,0 +1,91 @@
+
+{% load static %}
+{% include 'head.html' %}
+<head>
+<style>
+  .profile_section {
+    padding: 50px;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 10px;
+    margin: 50px auto;
+    max-width: 600px;
+  }
+  .profile_section h2 {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .profile_section .profile_item {
+    margin-bottom: 20px;
+  }
+  .profile_section .profile_item span {
+    font-weight: bold;
+  }
+  .btn_box {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+  }
+  .profile_section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url('{% static "images/bg_burger.jpg" %}');
+    background-size: cover;
+    background-position: center;
+    opacity: 0.35; /* Set opacity to 35% */
+    z-index: -1;
+  }
+</style>
+</head>
+<body class="sub_page">
+
+<div class="hero_area">
+    <div class="bg-box">
+        <img src="{% static 'images/hero-bg.jpg' %}" alt="">
+    </div>
+
+    {% include 'header.html' %}
+</div>
+
+<section class="profile_section layout_padding">
+    <div class="container">
+        <h2>User Profile</h2>
+        {% if messages %}
+            <div class="alert alert-success" role="alert">
+            {% for message in messages %}
+                {{ message }}
+            {% endfor %}
+            </div>
+        {% endif %}
+        <div class="profile_item">
+            <span>First Name:</span> {{ first_name }}
+        </div>
+        <div class="profile_item">
+            <span>Last Name:</span> {{ last_name }}
+        </div>
+        <div class="profile_item">
+            <span>Email:</span> {{ email }}
+        </div>
+        <div class="profile_item">
+            <span>Phone Number:</span> {{ phone }}
+        </div>
+        <div class="profile_item">
+            <span>Account Creation Date:</span> {{ creation_date }}
+        </div>
+        <div class="btn_box">
+            <a href="{% url 'update_password' %}" class="btn btn-primary">Update Password</a>
+            <a href="{% url 'update_details' %}" class="btn btn-primary">Update Details</a>
+        </div>
+    </div>
+</section>
+
+<!-- footer section -->
+{% include 'footer.html' %}
+
+<!-- script section -->
+{% include 'scripts.html' %}
+</body>
+</html>

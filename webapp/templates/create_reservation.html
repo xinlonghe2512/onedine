@@ -1,0 +1,146 @@
+
+    {% load static %}
+    {% include 'head.html' %}
+    <head>
+    <style>
+        .form_container {
+            padding: 20px;
+            background-color: #f8f9fa;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .btn_box {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body class="sub_page">
+    <div class="hero_area">
+        <div class="bg-box">
+            <img src="{% static 'images/hero-bg.jpg' %}" alt="">
+        </div>
+        {% include 'header.html' %}
+    </div>
+
+    <!-- book section -->
+    <section class="book_section layout_padding">
+        <div class="container">
+            <div class="heading_container">
+                <h2>Book A Table</h2>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form_container">
+                        
+                        <form action="{% url 'create_reservation' %}" method="post">
+                            {% csrf_token %}
+                            {{ form.non_field_errors }}
+
+                            <!-- Number of Guests -->
+                            <div>
+                                <select class="form-control nice-select wide" name="numberOfGuest" required>
+                                    <option value="" disabled selected>How many persons?</option>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                </select>
+                            </div>
+
+                            <!-- Date Picker for Reservation Date -->
+                            <div>
+                                {{ form.reservationDate.errors }}
+                                <input type="date" class="form-control" name="reservationDate" id="reservationDate" placeholder="Select date" autocomplete="off" min="" required>
+                            </div>
+
+                            <!-- Time Picker for Reservation Time -->
+                            <div>
+                                {{ form.reservationTime.errors }}
+                                <select class="form-control" name="reservationTime" required>
+                                    <option value="" disabled selected>Select time</option>
+                                    <option value="09:00">9:00 AM</option>
+                                    <option value="09:30">9:30 AM</option>
+                                    <option value="10:00">10:00 AM</option>
+                                    <option value="10:30">10:30 AM</option>
+                                    <option value="11:00">11:00 AM</option>
+                                    <option value="11:30">11:30 AM</option>
+                                    <option value="12:00">12:00 PM</option>
+                                    <option value="12:30">12:30 PM</option>
+                                    <option value="13:00">1:00 PM</option>
+                                    <option value="13:30">1:30 PM</option>
+                                    <option value="14:00">2:00 PM</option>
+                                    <option value="14:30">2:30 PM</option>
+                                    <!-- Add more options as needed -->
+                                </select>
+                            </div>
+
+                            <!-- Book Now Button -->
+                            <div class="btn_box">
+                                <button type="submit" class="btn btn-primary">Book Now</button>
+                            </div>
+                        </form>
+                        {% if messages %}
+    <ul class="messages">
+        {% for message in messages %}
+            <li>{{ message }}</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="map_container">
+                        <div id="googleMap"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reservation List -->
+        <div class="container">
+            <h3>Your Reservations</h3>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Guests</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in reservations %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ reservation.reservationDateTime|date:"Y-m-d" }}</td>
+                        <td>{{ reservation.reservationDateTime|time:"H:i" }}</td>
+                        <td>{{ reservation.numberOfGuest }}</td>
+                        <td>
+                            <form action="{% url 'edit_reservation' reservation.reservationId %}" method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <button class="" type="submit">Edit</button>
+                              </form>  
+                          <form action="{% url 'delete_reservation' reservation.reservationId %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button class="" type="submit">Delete</button>
+                        </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3">No reservations found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <!-- end book section -->
+    <script src="{% static 'js/book.js' %}"></script>
+    <!-- footer section -->
+    {% include 'footer.html' %}
+
+    <!-- script section -->
+    {% include 'scripts.html' %}
+</body>
+</html>

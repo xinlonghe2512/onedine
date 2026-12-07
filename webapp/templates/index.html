@@ -1,0 +1,98 @@
+
+  {% load static %} {% include 'head.html' %}
+  <body>
+    <div class="hero_area">
+      <div class="bg-box">
+        <img src="{% static 'images/hero-bg.jpg' %}" alt="" />
+      </div>
+
+      {% include 'header.html' %}
+
+      <!-- slider section -->
+      <section class="slider_section">
+        <div id="customCarousel1">
+          <div class="carousel-inner">
+            <div class="carousel-item active">
+              <div class="container">
+                <div class="row">
+                  <div class="col-md-7 col-lg-6">
+                    <div class="detail-box">
+                      <h1>Latte Cafe</h1>
+                      {% if request.session %}
+                        {% if request.session.user_role == 'Customer' %}
+                          {% if is_checked_in == True %}
+                          <p>
+                            Your reservation has been confirmed. Please proceed to
+                            the click the button below to order your food.
+                          </p>
+                          <div class="btn-box">
+                            <a href="order/" class="btn1"> Order Now </a>
+                          </div>
+
+                          {% else %}
+                          <p>
+                            You have not checked in yet. Please check in to order
+                            your food.
+                          </p>
+                          {% endif %}
+                        {% else %}
+                        <p>
+                          <p>
+                            In the hustle and bustle of daily life, Latte Cafe offers a serene escape. Here, you can pause, take a deep breath, and enjoy the simple pleasure of a perfectly brewed coffee. Our tranquil setting is the perfect place to unwind, recharge, and find a moment of peace amidst your busy day.
+                          </p>
+                        </p>
+                        {% endif %}
+                      {% else %}
+                      <p>
+                        In the hustle and bustle of daily life, Latte Cafe offers a serene escape. Here, you can pause, take a deep breath, and enjoy the simple pleasure of a perfectly brewed coffee. Our tranquil setting is the perfect place to unwind, recharge, and find a moment of peace amidst your busy day.
+                        <br>
+                        Login to order your food.
+                      {% endif %}
+                      
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- end slider section -->
+    </div>
+
+    <section class="food_section layout_padding">
+      <div class="container">
+        <div class="heading_container heading_center">
+          <h2>Our Menu</h2>
+        </div>
+
+        <div class="row">
+          {% for item in food_items %}
+          <div class="col-md-6 col-lg-4">
+            <div class="box">
+              <div class="img-box">
+                <img src="data:image/png;base64,{{ item.base64_string }}" alt="food item image"/>
+              </div>
+              <div class="detail-box">
+                <h5>{{ item.foodItemName }}</h5>
+                <p>{{ item.foodItemDescription}}</p>
+
+                <div class="options">
+                  <h6>${{ item.foodItemCost }}</h6>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- footer section -->
+    {% include 'footer.html' %}
+
+    <!-- script section -->
+    {% include 'scripts.html' %}
+  </body>
+</html>

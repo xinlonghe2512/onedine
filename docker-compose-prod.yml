@@ -1,0 +1,104 @@
+services:
+  # jenkins
+  jenkins:
+    build:
+      context: ./jenkins
+      dockerfile: Dockerfile
+    expose:
+      - ${JENKINS_VIRTUAL_PORT}
+    container_name: ssd-jenkins-blueocean
+    networks:
+      - ssd-net
+    restart: on-failure
+    user: root
+    environment:
+      DOCKER_HOST: ${JENKINS_DOCKER_HOST}
+      DOCKER_CERT_PATH: ${JENKINS_DOCKER_CERT_PATH}
+      DOCKER_TLS_VERIFY: ${JENKINS_DOCKER_TLS_VERIFY}
+      VIRTUAL_HOST: ${JENKINS_VIRTUAL_HOST}
+      VIRTUAL_PORT: ${JENKINS_VIRTUAL_PORT}
+      SSL_POLICY: Mozilla-Modern
+    volumes:
+      - ./jenkins/jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - nginx-proxy
+
+  # mysql
+  db:
+    build:
+      context: ./mysql
+      dockerfile: Dockerfile
+    container_name: ssd-mysql
+    networks:
+      - ssd-net
+    expose:
+      - ${DB_PORT}
+    restart: always
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_USER: ${MYSQL_USERNAME}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - ./mysql/mysql_data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+
+  # webserver (Reverse Proxy setup)
+  nginx-proxy:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: ssd-nginx-proxy
+    networks:
+      - ssd-net 
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /home/student5/certs:/etc/nginx/certs:ro
+      - ./webapp/static:/var/www/html/static/
+      - /var/run/docker.sock:/tmp/docker.sock:ro
+
+  # django
+  web:
+    build:
+      context: ./webapp
+      dockerfile: Dockerfile
+    container_name: ssd-django
+    networks: 
+      - ssd-net 
+    expose:
+      - ${DJANGO_VIRTUAL_PORT}
+      - ${DJANGO_SMTP_PORT}
+    command: > 
+      bash -c "
+        cd /SSD_Team12/webapp &&
+        python manage.py collectstatic --noinput &&
+        sleep ${MIGRATION_DELAY_SECONDS} &&
+        python manage.py migrate &&
+        gunicorn --bind 0.0.0.0:8000 webapp.wsgi:application
+      "
+    environment:
+      VIRTUAL_HOST: ${DJANGO_VIRTUAL_HOST}
+      VIRTUAL_PORT: ${DJANGO_VIRTUAL_PORT}
+      SSL_POLICY: Mozilla-Modern
+    env_file:
+      - .prod.env
+    volumes:
+      - ./webapp:/SSD_Team12/webapp
+      - ./:/SSD_Team12
+      - ./webapp/static:/SSD_Team12/webapp/static
+    depends_on:
+      - nginx-proxy
+      - jenkins
+      - db
+
+networks:
+  ssd-net:
+    external: true
+
+volumes:
+  static:
+

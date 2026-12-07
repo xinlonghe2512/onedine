@@ -1,0 +1,70 @@
+{% load static %}
+<!-- header section strats -->
+<header class="header_section">
+    <div class="container">
+      <nav class="navbar navbar-expand-lg custom_nav-container">
+        <a class="navbar-brand">
+          <span> Latte </span>
+        </a>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbarSupportedContent"
+          aria-controls="navbarSupportedContent"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class=""> </span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+          <ul class="navbar-nav mx-auto">
+            <li class="nav-item {% if request.path == '/' %}active{% endif %}">
+                <a class="nav-link" href="{% url 'index' %}">Home <span class="sr-only">(current)</span></a>
+            </li>        
+            {% if not is_custom_user_authenticated %}
+                <li class="nav-item {% if request.path == '/login/' %}active{% endif %}">
+                    <a class="nav-link" href="{% url 'login' %}">Login</a>
+                </li>
+                <li class="nav-item {% if request.path == '/register/' %}active{% endif %}">
+                    <a class="nav-link" href="{% url 'register' %}">Register</a>
+                </li>
+            {% else %}
+                {% if request.session.user_role == 'Administrator' %}
+                <li class="nav-item {% if request.path == '/adminConsole/' %}active{% endif %}">
+                  <a class="nav-link" href="{% url 'adminConsole' %}">Acc Mgmt</a>
+              </li>
+                {% elif request.session.user_role == 'Service Staff' %}
+                <li class="nav-item {% if request.path == '/view_order_status/' %}active{% endif %}">
+                    <a class="nav-link" href="{% url 'view_order_status' %}">View Order Status</a>
+                </li>
+                <li class="nav-item {% if request.path == '/foodmenu/menumanage/' %}active{% endif %}">
+                    <a class="nav-link" href="{% url 'menumanage' %}"> Manage Menu</a>
+                </li>
+                <li class="nav-item {% if request.path == '/staff_reservation/' %}active{% endif %}">
+                    <a class="nav-link" href="{% url 'management_view_reservation' %}"> Manage Reservations</a>
+                </li>
+                {% else %}
+                  <!-- Regular user links; 'Profile' and 'Logout' are added after this block -->
+                  <li class="nav-item {% if request.path == '/reservation/' %}active{% endif %}">
+                    <a class="nav-link" href="{% url 'reservation' %}">Book Table</a>
+                  </li>
+                
+                {% endif %}
+                    
+                <!-- Common links for all logged-in users -->
+                <li class="nav-item {% if request.path == '/profile/' %}active{% endif %}">
+                    <a class="nav-link" href="{% url 'profile' %}">Profile</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                </li>
+            {% endif %}
+        </ul>
+          
+        </div>
+      </nav>
+    </div>
+  </header>

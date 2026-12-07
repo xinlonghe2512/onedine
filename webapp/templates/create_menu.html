@@ -1,0 +1,93 @@
+
+{% load static %}
+{% include 'head.html' %}
+<body class="sub_page">
+  <div class="hero_area">
+    <div class="bg-box">
+      <img src="{% static 'images/hero-bg.jpg' %}" alt="">
+    </div>
+    <!-- header section starts -->
+    {% include 'header.html' %}
+    <!-- end header section -->
+  </div>
+
+  <!-- main section -->
+  <div class="container mt-4">
+    <h1 style="margin-bottom: 20px;">Create New Food Item</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- Name -->
+        <div class="form-group">
+            <label for="id_name" style="margin-bottom: 10px;">Name:</label>
+            <input type="text" id="id_name" name="foodItemName" class="form-control {% if form.foodItemName.errors %}is-invalid{% endif %}" maxlength="100" style="max-width: 400px;" value="{{ form.foodItemName.value }}">
+            {% for error in form.foodItemName.errors %}
+                <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+            <label for="id_description" style="margin-bottom: 10px;">Description:</label>
+            <textarea id="id_description" name="foodItemDescription" class="form-control {% if form.foodItemDescription.errors %}is-invalid{% endif %}" maxlength="255" style="max-width: 400px; height: 150px;">{{ form.foodItemDescription.value }}</textarea>
+            {% for error in form.foodItemDescription.errors %}
+                <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <!-- Allergen Information -->
+        <div class="form-group">
+            <label for="id_Allergen" style="margin-bottom: 10px;">Allergen Information:</label>
+            <textarea id="id_Allergen" name="foodItemAllergenInfo" class="form-control {% if form.foodItemAllergenInfo.errors %}is-invalid{% endif %}" maxlength="255" style="max-width: 400px; height: 100px;">{{ form.foodItemAllergenInfo.value }}</textarea>
+            {% for error in form.foodItemAllergenInfo.errors %}
+                <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <!-- Category -->
+        <div class="form-group">
+            <label for="id_Category" style="margin-bottom: 10px;">Category:</label>
+            <input type="text" id="id_Category" name="foodItemCategory" class="form-control {% if form.foodItemCategory.errors %}is-invalid{% endif %}" maxlength="16" style="max-width: 400px;" value="{{ form.foodItemCategory.value }}">
+            {% for error in form.foodItemCategory.errors %}
+                <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <!-- Cost -->
+        <div class="form-group">
+            <label for="id_Cost" style="margin-bottom: 10px;">Cost:</label>
+            <input type="number" step="0.01" min="1" max="999.99" id="id_Cost" name="foodItemCost" class="form-control {% if form.foodItemCost.errors %}is-invalid{% endif %}" style="max-width: 400px;" value="{{ form.foodItemCost.value }}">
+            {% for error in form.foodItemCost.errors %}
+                <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <!-- Image -->
+        <div class="form-group">
+            <label for="id_foodItemImage" style="margin-bottom: 10px;">Image:</label>
+            <input type="file" id="id_foodItemImage" name="foodItemImage" class="form-control-file {% if form.foodItemImage.errors %}is-invalid{% endif %}" accept="image/*">
+            {% for error in form.foodItemImage.errors %}
+                <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <!-- Image preview -->
+        <div id="imagePreview" class="image-preview">
+            <img id="previewImg" src="#" alt="Image Preview" style="max-width: 100%; height: auto; display: none;">
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save changes</button>
+    </form>
+    <a href="{% url 'menumanage' %}" class="btn btn-secondary mt-3">Cancel</a>
+  </div>
+  <!-- end main section -->
+
+  <!-- footer section -->
+  {% include 'footer.html' %}
+
+  <!-- script section -->
+  {% include 'scripts.html' %}
+  
+  <script src="{% static 'js/menu.js' %}"></script>
+</body>
+</html>

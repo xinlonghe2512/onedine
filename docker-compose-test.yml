@@ -1,0 +1,47 @@
+services:
+  # selenium grid
+  chrome:
+    build:
+      context: ./selenium
+      dockerfile: Dockerfile
+    container_name: ssd-chrome
+    hostname: chrome
+    networks:
+      - ssd-net
+    privileged: true
+    ports:
+      - "4444:4444"
+      - "7900:7900"
+    shm_size: "2g"
+    environment:
+      - JAVA_OPTS=-Dwebdriver.chrome.whitelistedIps=
+
+  # django
+  web:
+    build:
+      context: ./webapp
+      dockerfile: Dockerfile
+    container_name: ssd-django-test
+    networks:
+      - ssd-net
+    expose:
+      - ${DJANGO_TEST_PORT}
+    ports:
+      - ${DJANGO_TEST_PORT}:8000
+    command: >
+      bash -c "
+        cd /SSD_Team12/webapp &&
+        sleep ${MIGRATION_DELAY_SECONDS} &&
+        python manage.py test --keepdb
+      "
+    env_file:
+      - .test.env
+    volumes:
+      - ./webapp:/SSD_Team12/webapp
+      - ./:/SSD_Team12
+    depends_on:
+      - chrome
+
+networks:
+  ssd-net:
+    external: true

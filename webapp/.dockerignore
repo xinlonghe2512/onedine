@@ -1,0 +1,5 @@
+.git
+__pycache__
+webapp/webapp/__pycache__
+*.pyc
+*~
